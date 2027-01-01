@@ -44,6 +44,8 @@ public:
     bool Dropped() const { return m_dropped; }
     const std::string& ServerName() const { return m_serverName; }
     bool FriendlyFire() const { return Online() && m_friendlyFire; }  // the host let the players hurt each other
+    float OpponentDamage() const { return m_opponentDamage; }      // times the damage NPCs do to the players (the host's choice)
+    float OpponentReceived() const { return m_opponentReceived; }  // times the damage NPCs take from the players
     bool PartnerTeleport() const { return m_partnerTeleport; }  // the host let its partners use /tp and /tphere
     bool SharedLife() const { return Online() && m_sharedLife; }  // a partner's death fails the host's story mission
     bool PartnerCheats() const { return m_partnerCheats; }  // the host let the players use cheat codes (0.3.6: off is off for the host too)
@@ -91,6 +93,7 @@ private:
     uint8_t m_myId = 255, m_hostId = 255;
     std::string m_serverName;
     bool m_friendlyFire = false;
+    float m_opponentDamage = 1.0f, m_opponentReceived = 1.0f;
     bool m_partnerTeleport = true;
     bool m_sharedLife = false;
     bool m_partnerCheats = true;

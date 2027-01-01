@@ -488,6 +488,8 @@ void Server::Join(Player& p, const Hello& h, const std::string& name) {
     wel.sharedLife = m_cfg.sharedLife;
     wel.partnerCheats = m_cfg.partnerCheats;
     wel.phoneHost = m_cfg.phoneHost;
+    wel.opponentDamage = m_cfg.opponentDamage;
+    wel.opponentReceived = m_cfg.opponentReceived;
     wel.worldAvailable = !m_world.empty();
     Writer w(S_WELCOME);
     wel.Write(w);

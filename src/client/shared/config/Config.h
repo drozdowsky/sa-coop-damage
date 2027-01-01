@@ -22,6 +22,8 @@ struct ClientConfig {
     bool partnerTeleport = true;  // host: the partners may use /tp and /tphere
     bool sharedLife = false;      // host: a partner's death fails the host's story mission
     bool partnerCheats = true;    // host: cheat codes work (0 bans everyone's, the host's too)
+    float opponentDamage = 2.0f;    // host: times the damage NPCs do to the players
+    float opponentReceived = 0.5f;  // host: times the damage NPCs take from the players
     int maxPlayers = 2;           // host: how many play, 2 to 4
     std::string lobbyLanguage;    // host: [lobby] language, one of lobby::kLanguages the list names the game with (empty: the mod's)
     bool lobbyPublic = false;     // host: [lobby] public, the game is in the launcher's list of open games (features/lobby)

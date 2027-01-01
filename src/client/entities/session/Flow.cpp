@@ -248,6 +248,8 @@ bool StartServerProcess(const std::wstring& worldPath, bool newGame) {
     cmd += cfg.partnerTeleport ? L" --partner-teleport 1" : L" --partner-teleport 0";
     cmd += cfg.sharedLife ? L" --shared-life 1" : L" --shared-life 0";
     cmd += cfg.partnerCheats ? L" --partner-cheats 1" : L" --partner-cheats 0";
+    cmd += L" --opponent-damage " + std::to_wstring(cfg.opponentDamage);
+    cmd += L" --opponent-damage-received " + std::to_wstring(cfg.opponentReceived);
     cmd += L" --max " + std::to_wstring(cfg.maxPlayers);
 
     if (!g_serverJob) {
@@ -445,6 +447,11 @@ void SaveConnectSettings() {
     // the radar's route switch for those whose coop.ini was made before it had one (a player looked for it, 07.11); only
     // when missing: the file's value is read at the start, an edit made since would be undone
     if (ini.Get("game", "gps").empty()) ini.SetInt("game", "gps", cfg.gps);
+    // the same for the damage multipliers: they are set in the file alone
+    if (ini.Get("connect", "opponent_damage").empty())
+        ini.Set("connect", "opponent_damage", Format("%.2f", cfg.opponentDamage));
+    if (ini.Get("connect", "opponent_damage_received").empty())
+        ini.Set("connect", "opponent_damage_received", Format("%.2f", cfg.opponentReceived));
     ini.Save(cfg.iniPath);
 }
 

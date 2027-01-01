@@ -3,7 +3,7 @@
 //   coop-server.exe [--port N] [--name "..."] [--password X] [--world <save file> | --new-game] [--host <nick>]
 //                   [--host-token <the starting game's own word: who shows it in its hello is the host>]
 //                   [--friendly-fire 0|1] [--partner-teleport 0|1] [--shared-life 0|1] [--partner-cheats 0|1]
-//                   [--config server.ini]
+//                   [--opponent-damage X] [--opponent-damage-received X] [--config server.ini]
 //                   [--data <dir>]
 #include <windows.h>
 #include <mmsystem.h>
@@ -55,6 +55,9 @@ static void WriteDefaultConfig(const std::wstring& path) {
         "shared_life = 0\r\n"
         "; Поставьте 0, чтобы чит-коды не работали ни у кого, и у хоста тоже.\r\n"
         "partner_cheats = 1\r\n"
+        "; Во сколько раз больше урона NPC наносят игрокам и получают от игроков. 1.0: как в обычной игре.\r\n"
+        "opponent_damage = 2.0\r\n"
+        "opponent_damage_received = 0.5\r\n"
         "; Игра через интернет (UPnP, код приглашения, пробивка NAT). Если поставить 0, останется только локальная сеть.\r\n"
         "internet = 1\r\n"
         "; Ретранслятор на случай, если друг не может подключиться по коду. Если пусто, берётся встроенный (если он есть в сборке).\r\n"
@@ -154,6 +157,8 @@ int wmain(int argc, wchar_t** argv) {
     cfg.partnerTeleport = ini.GetBool("server", "partner_teleport", true);
     cfg.sharedLife = ini.GetBool("server", "shared_life", false);
     cfg.partnerCheats = ini.GetBool("server", "partner_cheats", true);
+    cfg.opponentDamage = ini.GetFloat("server", "opponent_damage", cfg.opponentDamage);
+    cfg.opponentReceived = ini.GetFloat("server", "opponent_damage_received", cfg.opponentReceived);
     cfg.internet = ini.GetBool("server", "internet", true);
     cfg.turn = Trim(ini.Get("server", "turn", ""));
     if (cfg.turn.empty()) cfg.turn = server::kBuiltInTurn;  // the build's own relay, when it has one
@@ -175,6 +180,8 @@ int wmain(int argc, wchar_t** argv) {
         else if (a == L"--partner-teleport") cfg.partnerTeleport = next() == "1";
         else if (a == L"--shared-life") cfg.sharedLife = next() == "1";
         else if (a == L"--partner-cheats") cfg.partnerCheats = next() == "1";
+        else if (a == L"--opponent-damage") cfg.opponentDamage = (float)atof(next().c_str());
+        else if (a == L"--opponent-damage-received") cfg.opponentReceived = (float)atof(next().c_str());
         else if (a == L"--config" || a == L"--data") ++i;
     }
 

@@ -51,6 +51,8 @@ bool ClientConfig::Load(const std::wstring& coopDirectory) {
     partnerTeleport = ini.GetBool("connect", "partner_teleport", partnerTeleport);
     sharedLife = ini.GetBool("connect", "shared_life", sharedLife);
     partnerCheats = ini.GetBool("connect", "partner_cheats", partnerCheats);
+    opponentDamage = ini.GetFloat("connect", "opponent_damage", opponentDamage);
+    opponentReceived = ini.GetFloat("connect", "opponent_damage_received", opponentReceived);
     maxPlayers = std::clamp(ini.GetInt("connect", "max_players", maxPlayers), 2, proto::kMaxPlayers);
     lastHost = ini.Get("connect", "last_host", "");
     lastJoin = ini.Get("connect", "last_join", "");

@@ -145,6 +145,10 @@ on every screen. Next to it is the "Shared life" checkbox: with it, any player's
 Without it, a host who dies gets up next to the nearest partner a couple of seconds later and the mission goes on. It
 fails only when everyone dies.
 
+The host can also change how strong the NPCs are, in the `[connect]` section of `coop\coop.ini`: `opponent_damage`
+multiplies the damage they do to the players (2.0 by default), `opponent_damage_received` the damage they take from the
+players (0.5 by default). With 1.0 in both it is as in the normal game.
+
 ### Eleven languages
 
 The launcher, the SA:COOP window, the chat and the hints come in English, Russian, Portuguese (Brazil), Spanish, Chinese,

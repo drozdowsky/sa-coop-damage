@@ -358,6 +358,8 @@ struct Welcome {
     // the host plays on a phone (the server runs inside its game): its world cannot come as a PC save, a partner plays
     // its own with the host's story in it (G_HOST_VARS)
     bool phoneHost = false;
+    // times the damage NPCs do to the players and take from them (the host's ini; an older server sends none)
+    float opponentDamage = 1.0f, opponentReceived = 1.0f;
     std::vector<PlayerEntry> players;  // already connected players (excluding you)
 
     void Write(Writer& w) const {
@@ -378,6 +380,8 @@ struct Welcome {
         w.Bool(sharedLife);
         w.Bool(partnerCheats);
         w.Bool(phoneHost);
+        w.F32(opponentDamage);
+        w.F32(opponentReceived);
     }
     bool Read(Reader& r) {
         yourId = r.U8();
@@ -400,6 +404,8 @@ struct Welcome {
         sharedLife = r.Bool();
         partnerCheats = r.Remaining() ? r.Bool() : true;
         phoneHost = r.Remaining() ? r.Bool() : false;
+        opponentDamage = r.Remaining() ? r.F32() : 1.0f;
+        opponentReceived = r.Remaining() ? r.F32() : 1.0f;
         return r.Ok();
     }
 };

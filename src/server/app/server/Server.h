@@ -23,6 +23,8 @@ struct Config {
     bool partnerTeleport = true;  // the partners may use /tp and /tphere
     bool sharedLife = false;      // a partner's death fails the host's story mission
     bool partnerCheats = true;    // the partners' cheat codes work
+    float opponentDamage = 2.0f;    // times the damage NPCs do to the players
+    float opponentReceived = 0.5f;  // times the damage NPCs take from the players
     bool phoneHost = false;       // the server runs inside a phone's game, whose player is the host (Welcome::phoneHost)
     uint16_t port = 7788;
     int maxPlayers = 2;

@@ -1,5 +1,7 @@
 #include "shared/api/net-session/Session.h"
 
+#include <algorithm>
+
 #include "common/config/version/Version.h"
 #include "common/lib/log/Log.h"
 #include "common/lib/util/Util.h"
@@ -225,6 +227,9 @@ void Session::HandleService(uint8_t id, Reader& r) {
             m_hostId = w.hostId;
             m_serverName = w.serverName;
             m_friendlyFire = w.friendlyFire;
+            m_opponentDamage = w.opponentDamage >= 0.0f ? std::min(w.opponentDamage, 100.0f) : 1.0f;  // NaN: 1
+            m_opponentReceived = w.opponentReceived >= 0.0f ? std::min(w.opponentReceived, 100.0f) : 1.0f;
+            LOGI("NPC damage: x%.2f to the players, x%.2f from them", m_opponentDamage, m_opponentReceived);
             m_partnerTeleport = w.partnerTeleport;
             m_sharedLife = w.sharedLife;
             m_partnerCheats = w.partnerCheats;

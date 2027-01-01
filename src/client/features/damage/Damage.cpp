@@ -23,7 +23,7 @@
 //  * during a scripted scene (the camera's wide screen) the other player's side hurts nothing here: its player keeps
 //    playing while this one watches, and a mission failed when its people got hurt in the scene;
 //  * NPCs do and take damage times the host's opponent_damage and opponent_damage_received. The victim's game multiplies
-//    (Scaled), the messages carry the plain damage.
+//    (Hit), the messages carry the plain damage.
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -212,12 +212,27 @@ int SideHere(CEntity* hitter, int weapon, int dir) {
 using GenerateDamageFn = bool(__cdecl*)(CPed*, CEntity*, int, int, int, int);
 GenerateDamageFn g_origGenerateDamage = nullptr;
 
-// The damage between a player and an NPC times the host's multiplier; a car's hit is its driver's
-int Scaled(CPed* victim, CEntity* creator, int damage) {
+// The game's own damage call with the host's multiplier for a hit between a player and an NPC; a car's hit is its driver's.
+// A bullet in the head (and a katana's beheading) kills an NPC outright whatever its damage is (CPedDamageResponseCalculator::
+// ComputeWillForceDeath, 0x4AD610). With a multiplier below 1 it does not: the ped's own bNoCriticalHits is on for the call,
+// and a bullet in the head does kHeadshot times the damage instead.
+constexpr uint32_t kNoCriticalHits = 0x1000;  // in the ped's flags at 0x470
+constexpr int PIECE_HEAD = 9;
+constexpr float kHeadshot = 3.0f;
+bool Hit(CPed* victim, CEntity* creator, int weapon, int damage, int piece, int dir) {
     CPed* by = creator && creator->IsPed() ? (CPed*)creator : DriverOf(creator);
-    if (!by || damage <= 0 || by->IsPlayer() == victim->IsPlayer()) return damage;
+    if (!by || damage <= 0 || by->IsPlayer() == victim->IsPlayer())
+        return g_origGenerateDamage(victim, creator, weapon, damage, piece, dir);
     float k = by->IsPlayer() ? Net().OpponentReceived() : Net().OpponentDamage();
-    return k > 0.0f ? std::max(1, (int)std::lround(damage * k)) : 0;
+    uint32_t& flags = Field<uint32_t>(victim, 0x470);
+    bool noCritical = by->IsPlayer() && k < 1.0f && !(flags & kNoCriticalHits);
+    if (noCritical) {
+        flags |= kNoCriticalHits;
+        if (piece == PIECE_HEAD && weapon > WEAPON_LAST_MELEE) k *= kHeadshot;
+    }
+    bool counts = g_origGenerateDamage(victim, creator, weapon, k > 0.0f ? std::max(1, (int)std::lround(damage * k)) : 0, piece, dir);
+    if (noCritical) flags &= ~kNoCriticalHits;
+    return counts;
 }
 
 // CWeapon::GenerateDamageEvent(victim, creator, weapon, damage, bodyPart, direction): every ped damage
@@ -243,7 +258,7 @@ bool __cdecl HookGenerateDamageEvent(CPed* victim, CEntity* creator, int weapon,
             NetPed* np = Peds::Instance().Find(victim);
             if ((np && np->owner != Net().MyId()) || Players::Instance().FindByPed(victim)) return true;
             KeepWanted keep;
-            return g_origGenerateDamage(victim, creator, weapon, Scaled(victim, creator, damage), piece, dir);
+            return Hit(victim, creator, weapon, damage, piece, dir);
         }
         if (!IsCollision(weapon) && fromRemote && !IsSpray(weapon)) return true;
         if (RemotePlayer* rp = Players::Instance().FindByPed(victim)) {
@@ -281,7 +296,7 @@ bool __cdecl HookGenerateDamageEvent(CPed* victim, CEntity* creator, int weapon,
             }
             return true;
         }
-        damage = Scaled(victim, creator, damage);
+        return Hit(victim, creator, weapon, damage, piece, dir);
     }
     return g_origGenerateDamage(victim, creator, weapon, damage, piece, dir);
 }
@@ -656,7 +671,7 @@ void HandleDamage(uint8_t from, Reader& r) {
                 }
                 FightAs fight(by, fightSet, fightMove);
                 if (weapon == WEAPON_RAMMEDBYCAR && car) g_origKillWithCar(ped, nullptr, car, damage, 0);
-                else if (weapon != WEAPON_RAMMEDBYCAR) g_origGenerateDamage(ped, by, weapon, Scaled(ped, by, (int)damage), piece, dir);
+                else if (weapon != WEAPON_RAMMEDBYCAR) Hit(ped, by, weapon, (int)damage, piece, dir);
             }
             LOGI("Player %d hit our ped %04X: weapon %d, damage %.0f, health now %.0f", from, netId, weapon, damage, ped->Health());
             if (ped->Health() <= 0.0f) {  // the loot falls in the killer's game
@@ -701,8 +716,7 @@ void HandleDamage(uint8_t from, Reader& r) {
         CPed* npc = h >= 0 ? GetPed(h) : nullptr;
         {
             FightAs fight(npc, fightSet, fightMove);
-            CPlayerPed* me = FindPlayerPed(0);
-            g_origGenerateDamage(me, npc, weapon, Scaled(me, npc, (int)damage), piece, SideHere(npc, weapon, dir));
+            Hit(FindPlayerPed(0), npc, weapon, (int)damage, piece, SideHere(npc, weapon, dir));
         }
         LOGI("An NPC %04X of player %d hit us: weapon %d, damage %.0f (fight set %d, move %d)", netId, from, weapon, damage,
              fightSet == 0xFF ? -1 : fightSet, fightMove == 0xFF ? -1 : fightMove);
